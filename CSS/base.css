@@ -1,0 +1,316 @@
+/* --- RESET & VARIABEL WARNA DASAR --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+:root {
+    --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    --card-bg: #ffffff;
+    --text-main: #2d3748;
+    --text-muted: #718096;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --border-color: #e2e8f0;
+    --input-bg: #f8fafc;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    --overlay-bg: rgba(15, 23, 42, 0.6);
+}
+
+body.dark-mode {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    --card-bg: #1e293b;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+    --border-color: #334155;
+    --input-bg: #0f172a;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    --overlay-bg: rgba(0, 0, 0, 0.75);
+}
+
+/* --- PENGATURAN DASAR BODY --- */
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Mengubah center ke flex-start agar tidak terpotong jika konten panjang */
+    padding: 40px 20px;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* 1. Buat Container Utama Memenuhi Layar */
+.container {
+    width: 100%;
+    max-width: 96%; /* Menggunakan 96% layar agar ada sedikit jarak aman di pinggir */
+    margin: 0 auto;
+    padding: 20px 0; /* Kurangi padding berlebih */
+}
+/* --- HEADER --- */
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* --- REDESAIN DASHBOARD PRODUKTIVITAS RINGKAS --- */
+.stats-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    height: 130px; /* Batasi tinggi maksimal container */
+}
+
+.stats-chart-wrapper {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Kunci paksa ukuran canvas agar tidak membesar sendiri */
+.stats-chart-wrapper canvas {
+    max-width: 100px !important;
+    max-height: 100px !important;
+    width: 100px !important;
+    height: 100px !important;
+}
+/* --- MODAL POPUP (OVERLAY CATATAN TUGAS) --- */
+.sidebar-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--overlay-bg);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar-drawer.hidden {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sidebar-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    width: 90%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* ========================================= */
+/* TAMPILAN KHUSUS HP (MOBILE RESPONSIVE)    */
+/* ========================================= */
+@media screen and (max-width: 768px) {
+    /* 1. Jadikan layout satu kolom vertikal */
+/* Pastikan kontainer utama berjejer menyamping jika layar lebar */
+.app-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+/* 3. Kolom Kiri (Aplikasi Utama) Mengisi Semua Sisa Ruang */
+.main-content {
+    flex: 1; /* Ambil semua sisa ruang yang ada */
+    display: flex;
+    flex-direction: column; /* Susun form dan kanban dari atas ke bawah */
+    height: 100%; /* Ikuti tinggi parent */
+    /* Hapus border atau background gelap berlapis jika ada, biarkan menyatu */
+}
+
+/* Pastikan kolom-kolom Kanban di dalam board berjejer kesamping (Horizontal) */
+.kanban-board-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 10px;
+}
+
+/* Pastikan kolom mengikuti aturan Grid */
+.kanban-column {
+    width: 100% !important;
+    min-width: unset !important;
+    max-width: unset !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* 3. MERAPIKAN SIDEBAR BARU AGAR TIDAK MELAR */
+.note-sidebar {
+    box-sizing: border-box;
+}
+
+.note-sidebar textarea, 
+.note-sidebar input {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+    /* Class untuk memunculkan sidebar dari bawah */
+    .note-sidebar.show-mobile {
+        transform: translateY(0);
+    }
+}
+
+/* --- MERAPIKAN KONTROL ATAS --- */
+.top-controls-wrapper {
+    max-width: 900px; /* Batasi lebarnya agar tidak melar sampai ujung layar */
+    width: 100%;
+    margin: 0 auto 20px 0; /* Rata kiri, tapi dibatasi lebarnya */
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Jarak antar elemen di dalam (Dashboard, Form, Filter) */
+}
+
+/* Rapikan Filter dan Bulk Actions agar tidak memenuhi layar */
+.filters, .bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filters button, .bulk-actions button {
+    flex: 1; /* Membuat tombol berbagi ruang secara adil */
+    min-width: 120px; /* Lebar minimal tombol */
+}
+
+/* --- STYLE TAMBAHAN UNTUK SISTEM LOGIN --- */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: var(--bg-main, #f3f4f6);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 9999;
+}
+
+.auth-card {
+    background: var(--card-bg, #ffffff);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid var(--border-color, #e5e7eb);
+}
+
+.auth-title {
+    margin-bottom: 20px;
+    text-align: center;
+    color: var(--text-main, #111827);
+}
+
+.auth-error {
+    color: #ef4444;
+    font-size: 13px;
+    margin-bottom: 10px;
+    text-align: center;
+    display: none;
+}
+
+.auth-group {
+    margin-bottom: 15px;
+}
+
+.auth-group label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: var(--text-muted, #6b7280);
+}
+
+.auth-group input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color, #d1d5db);
+    background: var(--input-bg, #fff);
+    color: var(--text-main);
+    box-sizing: border-box; /* Agar padding tidak merusak lebar input */
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--primary, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.auth-btn:hover {
+    opacity: 0.9;
+}
+
+.auth-footer {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.auth-footer a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.logout-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logout-btn {
+    padding: 6px 12px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+}

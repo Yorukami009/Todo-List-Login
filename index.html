@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Profesional</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Panggil file-file CSS yang sudah dipecah -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/form.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <!-- Masukkan script Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- 1. WADAH HALAMAN LOGIN -->
+    <div id="authContainer" class="auth-wrapper">
+        <div class="auth-card">
+            <h2 id="authTitle" class="auth-title">Masuk ke Kanban</h2>
+            
+            <div id="authErrorMsg" class="auth-error"></div>
+
+            <div class="auth-group">
+                <label>Username</label>
+                <input type="text" id="authUsername" placeholder="Masukkan username...">
+            </div>
+
+            <div class="auth-group" style="margin-bottom: 20px;">
+                <label>Password</label>
+                <input type="password" id="authPassword" placeholder="Masukkan password...">
+            </div>
+
+            <button id="authSubmitBtn" class="auth-btn" onclick="handleAuthSubmit()">Masuk</button>
+            
+            <p class="auth-footer">
+                <span id="authToggleText">Belum punya akun?</span> 
+                <a href="#" onclick="toggleAuthMode(event)" id="authToggleLink">Daftar di sini</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. BUNGKUS APLIKASI KANBAN UTAMA (MEMBUNGKUS SEMUA ISI KANBAN SAMPAI BAWAH) -->
+    <div id="appMainContainer" style="display: none;">
+        
+        <!-- Tombol Logout di Pojok Atas -->
+        <div class="logout-container">
+            <span id="loggedInUserDisplay" style="font-size: 13px; font-weight: 500; color: var(--text-main);"></span>
+            <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        </div>
+
+        <div class="container">
+            <!-- Layout Utama: Membungkus konten kiri dan sidebar kanan secara berdampingan -->
+            <div class="app-layout">
+                
+                <!-- KOLOM KIRI: Aplikasi Utama To-Do List -->
+                <div class="main-content">
+                    <div class="header-top">
+                        <h2>To-Do List</h2>
+                        <!-- Tombol Mode Gelap/Terang di pojok atas -->
+                        <button id="themeToggleBtn" class="icon-btn" title="Ubah Tema">🌙</button>
+                    </div>
+                    
+                    <div class="top-controls-wrapper">
+                        <!-- Bagian Dashboard Statistik -->
+                        <div class="stats-container">
+                            <div class="stats-info">
+                                <h3>📊 Dashboard Produktivitas</h3>
+                                <p class="stats-subtitle">Pantau kemajuan tugas harianmu</p>
+                            </div>
+                        
+                            <!-- WADAH KHUSUS GRAFIK -->
+                            <div class="stats-chart-wrapper">
+                                <canvas id="productivityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Tombol untuk mengaktifkan notifikasi -->
+                        <button onclick="mintaIzinNotifikasi()" style="padding: 6px 12px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px;">
+                        🔔 Aktifkan Pengingat
+                        </button>
+
+                        <!-- Area Input Tugas -->
+                        <div class="task-form-group">
+                            <textarea id="taskInput" placeholder="Masukkan tugas... (bisa pakai Enter ke bawah)"></textarea>
+
+                            <div class="form-row">
+                                <!-- Tombol Lampiran Gambar -->
+                                <div class="attachment-wrapper" style="display: flex; align-items: center; gap: 8px;">
+                                    <label for="taskImageInput" class="icon-btn" title="Lampirkan Gambar" style="cursor: pointer; display: flex; align-items: center; justify-content: center;">🖼️</label>
+                                    <input type="file" id="taskImageInput" accept="image/*" style="display: none;">
+                                    <span id="imageFileName" class="file-name-label" style="font-size: 12px; color: var(--text-muted);"></span>
+                                </div>
+
+                                <!-- Kotak pilihan Kategori -->
+                                <select id="categoryInput">
+                                    <option value="Pribadi">Pribadi</option>
+                                    <option value="Pekerjaan">Pekerjaan</option>
+                                    <option value="Belajar">Belajar</option>
+                                    <option value="Penting">Penting</option>
+                                </select>
+
+                                <!-- Priority input -->
+                                <select id="priorityInput" class="priority-select">
+                                    <option value="low">🟢 Rendah</option>
+                                    <option value="medium" selected>🟡 Sedang</option>
+                                    <option value="high">🔴 Tinggi</option>
+                                </select>
+
+                                <!-- Kotak Pilihan Tanggal Tenggat -->
+                                <input type="date" id="dueDateInput"> 
+
+                                <button id="addButton">Tambah</button>
+                            </div>
+                        </div>
+
+                        <!-- Kotak pencarian tugas -->
+                        <div class="search-container">
+                            <input type="text" id="searchInput" placeholder="Cari tugas. . .">
+                        </div>
+
+                        <!-- Tombol Filter -->
+                        <div class="filters">
+                            <button onclick="filterTasks('all')">Semua</button>
+                            <button onclick="filterTasks('active')">Belum Selesai</button>
+                            <button onclick="filterTasks('completed')">Selesai</button>
+                            <button onclick="hapusTugasSelesai()">Hapus Selesai</button>
+                        </div>
+
+                        <!-- Area Tombol Aksi Massal -->
+                        <div class="bulk-actions">
+                            <button id="markAllBtn" onclick="tandaiSemuaSelesai()">Tandai Semua Selesai</button>
+                            <button id="deleteAllBtn" onclick="hapusSemuaTugas()">Hapus Semua Tugas</button>
+                        </div>
+
+                        <!-- Tombol Ekspor dan Impor -->
+                        <div class="backup-container">
+                            <button id="exportBtn" class="icon-btn" title="Ekspor Data (Backup)">📥</button>
+                            <label for="importFile" class="icon-btn" title="Impor Data (Restore)" style="display: flex; align-items: center; justify-content: center; cursor: pointer;">📤</label>
+                            <input type="file" id="importFile" accept=".json" style="display: none;">
+                        </div>
+                    </div>
+
+                    <!-- STRUKTUR KANBAN BOARD DINAMIS -->
+                    <div style="margin-top: 15px; margin-bottom: 10px; display: flex; gap: 8px;">
+                        <input type="text" id="newColumnInput" placeholder="Nama kolom baru..." style="flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); font-size: 13px;">
+                        <button id="addColumnBtn" onclick="tambahKolomBaru()" style="padding: 6px 12px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px;">Tambah Kolom</button>
+                    </div>
+
+                    <!-- VIEW SWITCHER -->
+                    <div class="view-switcher-container" style="display: flex; gap: 10px; margin-bottom: 15px; align-items: center;">
+                        <span style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Mode Tampilan:</span>
+                        <button onclick="switchView('kanban')" id="btnViewKanban" style="padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--primary); color: white; cursor: pointer; font-size: 13px;">📋 Kanban</button>
+                        <button onclick="switchView('table')" id="btnViewTable" style="padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); cursor: pointer; font-size: 13px;">📊 Tabel / List</button>
+                    </div>
+
+                    <!-- WADAH KANBAN -->
+                    <div id="kanbanViewWrapper" class="app-view-section">
+                        <div id="kanbanBoard" class="kanban-board-container"></div>
+                    </div>
+
+                    <!-- WADAH TABEL / LIST -->
+                    <div id="tableViewWrapper" class="app-view-section" style="display: none;">
+                        <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text-main); font-size: 13px;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+                                        <th style="padding: 10px;">Nama Tugas</th>
+                                        <th style="padding: 10px;">Kategori</th>
+                                        <th style="padding: 10px;">Prioritas</th>
+                                        <th style="padding: 10px;">Status / Kolom</th>
+                                        <th style="padding: 10px;">Tenggat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBodyContainer">
+                                    <!-- Data tugas akan dirender lewat JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Penghitung Sisa Tugas -->
+                    <p id="taskCounter"></p>
+                </div>
+
+                <!-- KOLOM KANAN: Sidebar Catatan -->
+                <div id="noteSidebar" class="note-sidebar hidden">
+                    <div class="sidebar-header">
+                        <h3 id="sidebarTaskTitle">Detail Tugas</h3>
+                        <button id="closeSidebarBtn" class="close-btn">&times;</button>
+                    </div>
+                    <div class="sidebar-body">
+                        <label for="sidebarNoteInput">Catatan Tugas:</label>
+                        <textarea id="sidebarNoteInput" placeholder="Tulis catatan, detail, atau sub-langkah di sini..." rows="6"></textarea>
+                        <button id="saveNoteBtn" class="primary-btn" style="margin-top: 10px; width: 100%;">Simpan Catatan</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div> <!-- <-- INI PENUTUP YANG BENAR UNTUK <div id="appMainContainer"> DI PALING BAWAH -->
+
+    <!-- Panggil file-file JavaScript yang sudah dipecah di bagian bawah -->
+    <script src="js/storage.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
