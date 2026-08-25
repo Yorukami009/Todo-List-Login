@@ -151,14 +151,13 @@ h2 {
     /* Hapus border atau background gelap berlapis jika ada, biarkan menyatu */
 }
 
+/* Pastikan kolom-kolom Kanban di dalam board berjejer kesamping (Horizontal) */
 .kanban-board-container {
-    display: grid;
-    /* Mengatur agar kolom otomatis berjejer ke samping maksimal 5 kolom, 
-       dan setiap kolom lebarnya minimal 260px */
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    display: flex;
     gap: 20px;
+    overflow-x: auto;
     width: 100%;
-    align-items: start;
+    padding-bottom: 10px;
 }
 
 /* --- PASTIKAN KOTAK KOLOM TERLIHAT TEGAS --- */
