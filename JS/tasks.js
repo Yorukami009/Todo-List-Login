@@ -24,11 +24,17 @@ function renderTasks() {
         columnDiv.className = "kanban-column";
 
         // Filter tugas yang masuk ke kolom ini berdasarkan status kolom
-        const tasksInThisColumn = tasks.filter(t => (t.status || "todo") === col.id);
-        const filteredTasks = tasksInThisColumn.filter(t => {
-            if (keyword && !t.text.toLowerCase().includes(keyword)) return false;
-            return true;
-        });
+    const tasksInThisColumn = tasks.filter(t => (t.status || "todo") === col.id);
+    const filteredTasks = tasksInThisColumn.filter(t => {
+        // Cek filter pencarian teks
+        if (keyword && !t.text.toLowerCase().includes(keyword)) return false;
+        
+        // Cek filter status (Semua / Belum Selesai / Selesai)
+        if (currentFilter === 'active' && (t.completed || t.status === 'done')) return false;
+        if (currentFilter === 'completed' && (!t.completed && t.status !== 'done')) return false;
+        
+        return true;
+    });
 
         // Hitung tugas aktif (selain yang statusnya done/selesai)
         if (col.id !== "done") {
