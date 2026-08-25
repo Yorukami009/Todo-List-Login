@@ -162,6 +162,18 @@ function renderTasks() {
                 spanTask.classList.add("completed");
             }
 
+            // --- TAMPILKAN FOTO JIKA ADA ---
+            if (task.image) {
+                const imgPreview = document.createElement("img");
+                imgPreview.src = task.image;
+                imgPreview.style.width = "100%";
+                imgPreview.style.maxHeight = "120px";
+                imgPreview.style.objectFit = "cover";
+                imgPreview.style.borderRadius = "6px";
+                imgPreview.style.marginTop = "8px";
+                card.appendChild(imgPreview);
+            }
+
             spanTask.addEventListener("click", function() {
                 bukaSidebarCatatan(index);
             });
